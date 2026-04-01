@@ -1,0 +1,34 @@
+<!-- frontend/device.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Device Tracker</title>
+</head>
+<body>
+<script>
+  const deviceId = 'device-001'; // change per device
+  const ws = new WebSocket('ws://localhost:3000');
+
+  ws.onopen = () => {
+    console.log('Connected to server');
+
+    setInterval(() => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((position) => {
+          ws.send(JSON.stringify({
+            type: 'locationUpdate',
+            data: {
+              deviceId,
+              lat: position.coords.latitude,
+              lng: position.coords.longitude
+            }
+          }));
+        });
+      } else {
+        console.log('Geolocation not supported');
+      }
+    }, 5000);
+  };
+</script>
+</body>
+</html>
