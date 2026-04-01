@@ -1,0 +1,42 @@
+<!-- frontend/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Device Dashboard</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <style>#map { height: 100vh; }</style>
+</head>
+<body>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+  const map = L.map('map').setView([0, 0], 2);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19
+  }).addTo(map);
+
+  const markers = {};
+  const ws = new WebSocket('ws://localhost:3000');
+
+  ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+
+    if (msg.type === 'init') {
+      for (const [deviceId, loc] of Object.entries(msg.data)) {
+        markers[deviceId] = L.marker([loc.lat, loc.lng]).addTo(map).bindPopup(deviceId);
+      }
+    }
+
+    if (msg.type === 'update') {
+      const { deviceId, lat, lng } = msg.data;
+      if (markers[deviceId]) {
+        markers[deviceId].setLatLng([lat, lng]);
+      } else {
+        markers[deviceId] = L.marker([lat, lng]).addTo(map).bindPopup(deviceId);
+      }
+    }
+  };
+</script>
+</body>
+</html>
